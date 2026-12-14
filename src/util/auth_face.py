@@ -61,6 +61,9 @@ def authenticate_face(frame, face_ok_until, state):
         else:
             state = "LOCKED"
     
+    elif time.time() >= face_ok_until:
+        state = "LOCKED"
+
     return state, face_ok_until
 
 if __name__ == "__main__":

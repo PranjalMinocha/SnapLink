@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI,Request
 from . import models
 import requests
@@ -9,8 +10,8 @@ COMMAND_QUEUE = {}
 app = FastAPI(title="SnapLink API")
 
 
-USER_KEY = "uzmshrgkdjw8dxbvm2d8poeykc5x6n"
-APP_TOKEN = "axcch6rp1wpjft2f48xvjj7fiio2nw"  
+USER_KEY = os.environ.get("PUSHOVER_USER_KEY", "")
+APP_TOKEN = os.environ.get("PUSHOVER_APP_TOKEN", "")
 
 @app.get("/")
 def read_root():
@@ -47,6 +48,8 @@ def receive_command(device_id: str):
 
 
 def send_pushover_message(message):
+    if not USER_KEY or not APP_TOKEN:
+        raise RuntimeError("Set PUSHOVER_USER_KEY and PUSHOVER_APP_TOKEN before sending notifications.")
     data = {
         "token": APP_TOKEN,
         "user": USER_KEY,
@@ -54,7 +57,7 @@ def send_pushover_message(message):
         "title": "Alert from Python API",
         "sound": "magic"  
     }
-    response = requests.post("https://api.pushover.net/1/messages.json", data=data)
+    response = requests.post("https://api.pushover.net/1/messages.json", data=data, timeout=10)
     print(response.status_code, response.text)
 
 

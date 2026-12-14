@@ -1,3 +1,4 @@
+import os
 import requests
 import time
 import subprocess
@@ -5,7 +6,7 @@ import json
 
 # IMPORTANT: Replace with your laptop's local WiFi IP address and the port your server is running on.
 # Example: "http://192.168.1.15:8000"
-API_BASE_URL = "https://unburnt-franklin-exciting.ngrok-free.dev"
+API_BASE_URL = os.environ.get("SNAPLINK_API_URL", "http://127.0.0.1:8000")
 
 # This ID must match what your web app sends as the target device.
 DEVICE_ID = "my-android-phone"

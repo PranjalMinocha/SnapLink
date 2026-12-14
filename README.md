@@ -1,127 +1,36 @@
-# 🚀 Project SnapLink
+# SnapLink — Hand Gesture Control
 
-*A brief, one-sentence description of what your project does.*
+SnapLink translates hand gestures into volume, scrolling, and silent-mode commands. This repository includes the original Python desktop/Android prototype and a browser adaptation.
 
-This guide provides all the necessary steps to set up the development environment and get the project running. This project uses a standard `src` layout for clean, maintainable code.
+## Browser demo
 
----
+- Real webcam hand tracking runs locally with **MediaPipe Tasks Vision 1.4.0**, replacing the original PyTorch landmark models.
+- Pinch and move vertically to change an on-page volume slider. Point upward and move vertically to scroll a reading panel. Hold a closed fist for 650 ms to toggle a simulated phone's silent mode; release before toggling again.
+- Controls affect this page only. They do not change system volume, connect to a phone, or play sound. Face authentication and remote device control are omitted.
+- Camera frames and landmarks are not uploaded or saved. No microphone is requested. Stop camera releases its tracks; hiding the tab stops camera input too.
+- Labeled simulation buttons animate synthetic landmarks through the same gesture engine. They do not run or validate camera inference.
+- Model/runtime loading and camera permission have timeouts and useful failure messages. The simulation and manual controls work without the model.
 
-## ⚙️ Getting Started: Environment Setup
+Keep one hand upright and fully visible in good light. Gesture heuristics are orientation-sensitive and are not a universal sign-language recognizer. The browser rules use hand-size-relative motion thresholds, smoothing, stable gesture timing, and a release latch for the fist. These adapt the original rules rather than reproducing its pixel/frame thresholds exactly.
 
-Follow these instructions carefully to ensure a consistent development environment across the team.
+## Run and deploy
 
-**Core Technologies:**
-*   **Language:** Python 3.12.4
-*   **Environment Manager:** `venv`
-*   **Version Manager (macOS):** `pyenv`
+Run `python -m http.server 8000 --directory web` from this repository, then open http://localhost:8000. Camera access requires HTTPS or localhost.
 
----
+On Vercel, import the repository root, framework **Other**, no dependency installation, build command `node --check web/app.js`, output directory `web`. Settings are in `vercel.json`. No backend or API key is needed.
 
-### For macOS Users
+Check JavaScript with `node --check web/app.js`; run the gesture tests with `node --test tests/gestures.test.cjs`. `Check hand tracker` in the UI loads the actual model and performs blank-frame inference without requesting a camera. Camera recognition should also be checked with a real hand on the target device.
 
-#### Step 1: Install Homebrew
-Homebrew is the package manager for macOS. If you don't have it, open your terminal and run:
-```bash
-/bin/bash -c "\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
+## Bundled model and runtime
 
-#### Step 2: Install and Configure `pyenv`
-`pyenv` allows us to use the exact Python version required for this project.
+`web/vendor/` contains the pinned official `@mediapipe/tasks-vision` 1.4.0 browser runtime and its Apache-2.0 LICENSE/NOTICE. `web/models/hand_landmarker.task` is the official float16 Hand Landmarker model, revision 1, from https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task . Asset hashes are recorded in `web/assets.json`. Assets are served by the demo itself; browser inference does not depend on a third-party CDN or an inference API. Initial model/runtime downloads can take time on slow connections.
 
-1.  **Install `pyenv` via Homebrew:**
-    ```bash
-    brew install pyenv
-    ```
+Reference: https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker?tab=Web . Model and runtime licenses are separate from this project's MIT license.
 
-2.  **Configure Your Shell:** This step is critical for `pyenv` to work correctly. Add the following block to the **very end** of your `~/.zshrc` file:
-    ```bash
-    # --- Pyenv Configuration ---
-    export PYENV_ROOT="\$HOME/.pyenv"
-    command -v pyenv >/dev/null || export PATH="\$PYENV_ROOT/bin:\$PATH"
-    eval "\$(pyenv init -)"
-    # --- End of Pyenv Configuration ---
-    ```
+## Original Python prototype
 
-3.  **IMPORTANT:** **Restart your terminal.** (Completely quit with `Cmd + Q` and open a new one).
+`src/util/gesture_recognizer.py` uses the included BlazePalm and BlazeHand PyTorch weights. `src/script.py` drives desktop volume/scroll/mute through PyAutoGUI after a local face match. `src/snaplink_app/main.py` queues commands in memory; the Android poller uses Termux:API to receive them. These components are retained for local experimentation and are not deployed by the browser demo.
 
-#### Step 3: Install Python 3.12.4
-Use `pyenv` to install our project's specific Python version.
-```bash
-pyenv install 3.12.4
-```
+Historical setup instructions are in [docs/ORIGINAL_README.md](docs/ORIGINAL_README.md). Set `SNAPLINK_API_URL` for desktop/phone scripts (defaults to http://127.0.0.1:8000), and `PUSHOVER_USER_KEY` / `PUSHOVER_APP_TOKEN` only if using the original notification endpoint. No notification is sent by the browser demo.
 
-#### Step 4: Set the Global Python Version
-This command tells your system to use Python 3.12.4 by default.
-```bash
-pyenv global 3.12.4
-```
-
-#### Step 5: Verify Your Setup
-Restart your terminal one last time. Run the following command to confirm the version:
-```bash
-python --version
-# Expected Output: Python 3.12.4
-```
-
----
-
-### For Windows Users
-
-#### Step 1: Install Python 3.12.4
-1.  Go to the official Python downloads page: [https://www.python.org/downloads/windows/](https://www.python.org/downloads/windows/)
-2.  Download the **"Windows installer (64-bit)"** for **Python 3.12.4**.
-3.  Run the installer. **CRITICALLY, on the first screen, you must check the box that says "Add python.exe to PATH"**.
-
-#### Step 2: Verify Your Setup
-Open a new Command Prompt (`cmd`) or PowerShell window and run:
-```bash
-python --version
-# Expected Output: Python 3.12.4
-```
-
----
-
-## 💻 Project Installation (For Everyone)
-
-Once your system has Python 3.12.4 installed and verified, follow these steps.
-
-#### Step 1: Clone the Repository
-Clone the project to your local machine using the SSH option.
-```bash
-git clone git@github.com:PranjalMinocha/SnapLink.git
-cd SnapLink
-```
-
-#### Step 2: Create and Activate the Virtual Environment
-This creates an isolated environment for our project's packages. We use the custom name `tsl`.
-
-1.  **Create the environment:**
-    ```bash
-    python -m venv tsl
-    ```
-2.  **Activate the environment:**
-    *   **On macOS/Linux:**
-        ```bash
-        source tsl/bin/activate
-        ```
-    *   **On Windows:**
-        ```bash
-        .\\tsl\\Scripts\\activate
-        ```
-    Your terminal prompt will now start with `(tsl)`.
-
-#### Step 3: **CRITICAL** - Install the Project in Editable Mode
-Because we use a `src` layout, this command makes our application code findable. **Run this from the project's root directory.**
-```bash
-pip install -e .
-```
-
-#### Step 4: Install Dependencies
-This command installs all third-party libraries listed in `requirements.txt`.
-```bash
-pip install -r requirements.txt
-```
-
----
-
-You're all set. Happy hacking!
+Previously committed notification credentials were removed from the current source. Rotate any still-active credentials; removing them here does not erase Git history. The original face matcher is an experimental DCT similarity check without liveness detection, not secure authentication. The missing-face path now relocks after its grace period. The original unauthenticated command API should remain local until authentication and pairing are implemented.

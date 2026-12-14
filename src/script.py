@@ -1,3 +1,4 @@
+import os
 import pyautogui
 import cv2
 import requests
@@ -20,7 +21,7 @@ def perform_action(action):
             "action": "set_dnd",
             "value": 0
         }
-        requests.post("https://unburnt-franklin-exciting.ngrok-free.dev/command/send", json=req_json)
+        requests.post(os.environ.get("SNAPLINK_API_URL", "http://127.0.0.1:8000").rstrip("/") + "/command/send", json=req_json, timeout=10)
 
 
 if __name__ == "__main__":
