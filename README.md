@@ -1,5 +1,7 @@
 # SnapLink — Hand Gesture Control
 
+**Live demo: [snaplink-gesture-control.vercel.app](https://snaplink-gesture-control.vercel.app/)**
+
 SnapLink translates hand gestures into volume, scrolling, and silent-mode commands. This repository includes the original Python desktop/Android prototype and a browser adaptation.
 
 ## Browser demo
